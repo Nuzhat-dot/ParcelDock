@@ -19,7 +19,7 @@ Start Postgres, start the API, then open http://127.0.0.1:8000/docs. Run every c
 1. Create your `.env` from the template and put your own password in it: `copy .env.example .env`
 2. Start the database: `docker compose up -d`
 3. Activate the virtual environment: `.venv\Scripts\Activate.ps1`
-4. Install packages (first time only): `pip install fastapi uvicorn sqlmodel "psycopg[binary]" python-dotenv`
+4. Install packages (first time only): `pip install fastapi uvicorn sqlmodel pg8000 python-dotenv`
 5. Start the API: `uvicorn main:app --reload`
 6. Open http://127.0.0.1:8000/docs in a browser.
 
@@ -31,7 +31,7 @@ One route creates users; the other five create, list, read, update and delete pa
 
 | # | Method | Path | Purpose | Success | Errors |
 | --- | --- | --- | --- | --- | --- |
-| 1 | POST | `/users` | Create a user (role defaults to `student`) | 201 | 422 bad body |
+| 1 | POST | `/users` | Create a user (role defaults to `student`) | 201 | 409 email already exists, 422 bad body |
 | 2 | POST | `/parcels` | Register a parcel for an existing user; status starts as `registered` | 201 | 404 recipient missing, 400 blank field, 409 duplicate tracking number |
 | 3 | GET | `/parcels` | List all parcels | 200 | none |
 | 4 | GET | `/parcels/{parcel_id}` | Get one parcel | 200 | 404 not found |
@@ -62,6 +62,36 @@ Run these in order: each step needs the IDs the earlier steps created. In `/docs
 6. **DELETE /parcels/{parcel_id}** with `1`. Expect 200 `{"message": "Parcel deleted"}`; run **GET /parcels/1** after it to show 404.
 
 Take a screenshot of each response if the submission asks for proof of the demo.
+
+## Part G: status workflow (stretch goal)
+
+Two more routes and a filter. Status moves forward one step at a time: `registered → in_transit → ready → collected`.
+
+| Method | Path | Purpose | Success | Errors |
+| --- | --- | --- | --- | --- |
+| POST | `/parcels/{parcel_id}/status` | Move to the next status and save a `ParcelEvent` in the same transaction | 200 | 400 invalid status, 404 parcel or actor missing, 409 skipped or backward change |
+| GET | `/parcels/{parcel_id}/events` | Status history, oldest first (read-only) | 200 | 404 parcel missing |
+| GET | `/parcels?status=ready` | Filter parcels by status | 200 | 400 invalid status |
+
+Body for the status route (`note` is optional; one is generated if left out):
+
+```json
+{ "status": "in_transit", "actor_id": 1, "note": "Picked up by courier" }
+```
+
+### Part G demo
+
+Use a fresh parcel (status `registered`) and an existing user ID as `actor_id`.
+
+1. **POST /parcels/{parcel_id}/status** with `"status": "ready"`. Expect 409: "Next allowed status is 'in_transit'".
+2. Send `in_transit`, then `ready`, then `collected`. Each returns 200 with the new status.
+3. Send `ready` again. Expect 409: "Parcel is already 'collected'".
+4. Send `"status": "lost"` for 400, and `"actor_id": 999` for 404 "Actor not found".
+5. **GET /parcels/{parcel_id}/events**. Expect 3 events, oldest first, each with the actor ID and a note.
+6. **GET /parcels** with `status` = `collected`. Only collected parcels come back; `xyz` gives 400.
+7. **DELETE /parcels/{parcel_id}**. Expect 409: "Collected parcels cannot be deleted".
+
+Tip: `/docs` pre-fills `"note": "string"`. Delete that line or write a real note.
 
 ## Submission checklist
 
