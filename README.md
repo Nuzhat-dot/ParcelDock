@@ -5,8 +5,8 @@ A FastAPI service for registering parcels and their recipients, using PostgreSQL
 
 ## Requirements
 
-- Python 3.11+
-- Docker Desktop
+- Python 3.10+
+- Docker Desktop (engine running)
 
 ## Setup
 
@@ -18,10 +18,13 @@ Run these commands from the project folder (PowerShell):
    ```
    The password must be the same in `POSTGRES_PASSWORD` and in `DATABASE_URL`.
 
-2. **Start the database:**
+2. **Start the database and check it is ready:**
    ```powershell
    docker compose up -d
+   docker compose ps
+   docker compose exec db pg_isready -U parceldock_user -d parceldock
    ```
+   The last command should end with `accepting connections`.
 
 3. **Create and activate a virtual environment:**
    ```powershell
@@ -31,12 +34,12 @@ Run these commands from the project folder (PowerShell):
 
 4. **Install dependencies:**
    ```powershell
-   pip install fastapi uvicorn sqlmodel pg8000 python-dotenv
+   python -m pip install "fastapi[standard]" sqlmodel "psycopg[binary]" python-dotenv
    ```
 
 5. **Run the API:**
    ```powershell
-   uvicorn main:app --reload
+   fastapi dev main.py
    ```
    The tables are created automatically on startup.
 
@@ -80,11 +83,15 @@ Skipped or backward changes are rejected with `409`. `actor_id` is the staff use
 
 ## Stopping
 
-Press `Ctrl + C` in the terminal running uvicorn, then:
+Press `Ctrl + C` in the terminal running FastAPI, then:
 
 ```powershell
-docker compose down
+docker compose stop    # stop the database, keep its data
+docker compose start   # start it again later
+docker compose down    # remove the container, keep the data volume
 ```
+
+Do not use `docker compose down -v`: it deletes the database volume and all stored records. Data is kept across normal restarts.
 
 ## Security
 

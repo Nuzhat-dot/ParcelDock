@@ -19,11 +19,11 @@ Start Postgres, start the API, then open http://127.0.0.1:8000/docs. Run every c
 1. Create your `.env` from the template and put your own password in it: `copy .env.example .env`
 2. Start the database: `docker compose up -d`
 3. Activate the virtual environment: `.venv\Scripts\Activate.ps1`
-4. Install packages (first time only): `pip install fastapi uvicorn sqlmodel pg8000 python-dotenv`
-5. Start the API: `uvicorn main:app --reload`
+4. Install packages (first time only): `python -m pip install "fastapi[standard]" sqlmodel "psycopg[binary]" python-dotenv`
+5. Start the API: `fastapi dev main.py`
 6. Open http://127.0.0.1:8000/docs in a browser.
 
-To stop: press `Ctrl + C` in the uvicorn terminal, then run `docker compose down`.
+To stop: press `Ctrl + C` in the FastAPI terminal, then run `docker compose stop` (never `docker compose down -v`, which deletes the data).
 
 ## The six routes
 
