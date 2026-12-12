@@ -63,7 +63,7 @@ Details: [lab2/README.md](lab2/README.md) and [lab2/docs/DOCS.md](lab2/docs/DOCS
 | PUT | `/parcels/{parcel_id}` | Staff | Edit courier and description |
 | POST | `/parcels/{parcel_id}/status` | Staff | Change a parcel's status |
 
-Staff accounts are not created through the API. Register the account normally, then run `python seed.py` to promote it.
+Staff accounts are not created through the API. Register `lab3staff@example.com` normally, then run `python seed.py` to promote it to staff.
 
 Details: [lab3/README.md](lab3/README.md).
 

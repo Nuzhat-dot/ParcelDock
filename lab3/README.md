@@ -64,7 +64,7 @@ Register the following accounts using Swagger (reuse Alice from the common guide
 |---|---|
 | alice@example.com | Student A |
 | bob@example.com | Student B |
-| priv1@example.com | Staff |
+| lab3staff@example.com | Staff |
 
 ## 4. Project test results (complete during the lab)
 

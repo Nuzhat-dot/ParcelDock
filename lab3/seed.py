@@ -16,8 +16,8 @@ ROLE_MAPPING = {
     "peerboard": {
         "priv1@example.com": "moderator",
     },
-    "parceldock": {
-        "priv1@example.com": "staff",
+        "parceldock": {
+        "lab3staff@example.com": "staff",
     },
 }
 
